@@ -2,16 +2,15 @@ package api
 
 import (
 	"net/http"
-	"time"
 )
 
 type Photo struct {
-	ID      int64     `json:"id"`
-	Caption *string   `json:"caption"`
-	Place   *string   `json:"place"`
-	TakenAt time.Time `json:"taken_at"`
-	Width   int       `json:"width"`
-	Height  int       `json:"height"`
+	ID      int64   `json:"id"`
+	Caption *string `json:"caption"`
+	Place   *string `json:"place"`
+	TakenAt Time    `json:"taken_at"`
+	Width   int     `json:"width"`
+	Height  int     `json:"height"`
 }
 
 // PhotoDetails holds the fields to set. Nil fields are left as they are.

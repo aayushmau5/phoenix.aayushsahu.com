@@ -63,7 +63,7 @@ func newBinListCmd(a *app) *cobra.Command {
 				rows[i] = []string{
 					strconv.FormatInt(b.ID, 10),
 					output.Cell(b.Title, 50),
-					output.Time(b.ExpireAt),
+					output.Time(b.ExpireAt.Time),
 					strconv.Itoa(b.FileCount),
 				}
 			}
@@ -103,7 +103,7 @@ func newBinShowCmd(a *app) *cobra.Command {
 
 func (a *app) printBin(bin api.Bin) {
 	fmt.Fprintf(a.stdout, "Title:   %s\n", bin.Title)
-	fmt.Fprintf(a.stdout, "Expires: %s\n", output.Time(bin.ExpireAt))
+	fmt.Fprintf(a.stdout, "Expires: %s\n", output.Time(bin.ExpireAt.Time))
 
 	if len(bin.Files) > 0 {
 		fmt.Fprintln(a.stdout, "Files:")
@@ -256,7 +256,7 @@ func newBinEditCmd(a *app) *cobra.Command {
 			if err != nil {
 				return notFound(err, "bin", args[0])
 			}
-			fmt.Fprintf(a.stdout, "updated bin %d, expires %s\n", bin.ID, output.Time(bin.ExpireAt))
+			fmt.Fprintf(a.stdout, "updated bin %d, expires %s\n", bin.ID, output.Time(bin.ExpireAt.Time))
 			return nil
 		},
 	}

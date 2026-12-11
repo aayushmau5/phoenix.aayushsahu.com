@@ -5,14 +5,13 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"time"
 )
 
 type BinSummary struct {
-	ID        int64     `json:"id"`
-	Title     string    `json:"title"`
-	ExpireAt  time.Time `json:"expire_at"`
-	FileCount int       `json:"file_count"`
+	ID        int64  `json:"id"`
+	Title     string `json:"title"`
+	ExpireAt  Time   `json:"expire_at"`
+	FileCount int    `json:"file_count"`
 }
 
 type BinFile struct {
@@ -25,7 +24,7 @@ type Bin struct {
 	ID       int64     `json:"id"`
 	Title    string    `json:"title"`
 	Content  string    `json:"content"`
-	ExpireAt time.Time `json:"expire_at"`
+	ExpireAt Time      `json:"expire_at"`
 	Files    []BinFile `json:"files"`
 }
 

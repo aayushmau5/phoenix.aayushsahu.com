@@ -53,7 +53,7 @@ func newPhotoListCmd(a *app) *cobra.Command {
 			for i, p := range photos {
 				rows[i] = []string{
 					strconv.FormatInt(p.ID, 10),
-					output.Time(p.TakenAt),
+					output.Time(p.TakenAt.Time),
 					output.Cell(deref(p.Place), 30),
 					output.Cell(deref(p.Caption), 50),
 				}
