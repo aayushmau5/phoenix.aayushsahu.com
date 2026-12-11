@@ -51,10 +51,19 @@ defmodule AccumulatorWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
-  plug Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
-    pass: ["*/*"],
-    json_decoder: Phoenix.json_library()
+  @parsers Plug.Parsers.init(
+             parsers: [:urlencoded, :multipart, :json],
+             pass: ["*/*"],
+             json_decoder: Phoenix.json_library()
+           )
+
+  @cli_parsers Plug.Parsers.init(
+                 parsers: [:urlencoded, {:multipart, length: 500_000_000}, :json],
+                 pass: ["*/*"],
+                 json_decoder: Phoenix.json_library()
+               )
+
+  plug :parse_body
 
   plug Plug.MethodOverride
   plug Plug.Head
@@ -82,4 +91,10 @@ defmodule AccumulatorWeb.Endpoint do
   end
 
   defp uploads_cors(conn, _opts), do: conn
+
+  defp parse_body(%{path_info: ["api", "cli" | _]} = conn, _opts) do
+    Plug.Parsers.call(conn, @cli_parsers)
+  end
+
+  defp parse_body(conn, _opts), do: Plug.Parsers.call(conn, @parsers)
 end

@@ -24,6 +24,11 @@ defmodule AccumulatorWeb.Router do
     plug :accepts, ["json"]
   end
 
+  pipeline :api_auth do
+    plug :accepts, ["json"]
+    plug AccumulatorWeb.ApiAuth
+  end
+
   scope "/", AccumulatorWeb do
     pipe_through [:browser]
 
@@ -43,6 +48,30 @@ defmodule AccumulatorWeb.Router do
     pipe_through :api
 
     get "/photos", PhotoController, :index
+  end
+
+  scope "/api/cli", AccumulatorWeb.CLI do
+    pipe_through :api
+
+    post "/login", SessionController, :create
+  end
+
+  scope "/api/cli", AccumulatorWeb.CLI do
+    pipe_through :api_auth
+
+    delete "/logout", SessionController, :delete
+    get "/me", SessionController, :show
+
+    get "/bin", BinController, :index
+    post "/bin", BinController, :create
+    get "/bin/:id", BinController, :show
+    patch "/bin/:id", BinController, :update
+    delete "/bin/:id", BinController, :delete
+
+    get "/photos", PhotoController, :index
+    post "/photos", PhotoController, :create
+    patch "/photos/:id", PhotoController, :update
+    delete "/photos/:id", PhotoController, :delete
   end
 
   if Application.compile_env(:accumulator, :dev_routes) do

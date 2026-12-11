@@ -83,4 +83,51 @@ defmodule Accumulator.Auth do
     Repo.delete_all(UserToken.token_and_context_query(token, "session"))
     :ok
   end
+
+  ## API tokens
+
+  @device_name_max_length 100
+
+  @doc """
+  Creates a bearer token for the hexa CLI and returns its encoded value.
+  """
+  def create_api_token(user, device_name, ip_address \\ nil) do
+    {token, user_token} = UserToken.build_api_token(user)
+
+    user_token
+    |> Map.put(
+      :device_info,
+      "hexa CLI (#{String.slice(device_name, 0, @device_name_max_length)})"
+    )
+    |> Map.put(:ip_address, ip_address)
+    |> Repo.insert!()
+
+    {:ok, token}
+  end
+
+  @doc """
+  Gets the user for the given API token, or nil when the token is unknown,
+  malformed or expired. Extends the token's life when it is used.
+  """
+  def get_user_by_api_token(token) when is_binary(token) do
+    with {:ok, query} <- UserToken.verify_api_token_query(token),
+         %User{} = user <- Repo.one(query) do
+      {:ok, touch_query} = UserToken.touch_api_token_query(token)
+      Repo.update_all(touch_query, [])
+      user
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Deletes the given API token.
+  """
+  def delete_api_token(token) when is_binary(token) do
+    with {:ok, query} <- UserToken.api_token_query(token) do
+      Repo.delete_all(query)
+    end
+
+    :ok
+  end
 end

@@ -14,3 +14,17 @@ config :logger, level: :warning
 config :phoenix, :plug_init_mode, :runtime
 
 config :swoosh, :api_client, false
+
+config :accumulator, Accumulator.Repo,
+  username: "postgres",
+  password: "postgres",
+  hostname: "localhost",
+  database: "accumulator_test#{System.get_env("MIX_TEST_PARTITION")}",
+  pool: Ecto.Adapters.SQL.Sandbox,
+  pool_size: System.schedulers_online() * 2
+
+config :accumulator,
+  serve_dir: Path.expand("../tmp/test_uploads", __DIR__),
+  upload_dir: Path.expand("../tmp/test_uploads", __DIR__)
+
+config :bcrypt_elixir, :log_rounds, 1

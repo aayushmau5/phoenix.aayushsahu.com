@@ -10,6 +10,8 @@ defmodule Accumulator.Photos do
 
   def get_photo!(id), do: Repo.get!(Photo, id)
 
+  def get_photo(id), do: Repo.get(Photo, id)
+
   def create_photo(source_path, attrs \\ %{}) do
     staging_dir = Path.join(photos_dir(), ".staging-" <> Ecto.UUID.generate())
 

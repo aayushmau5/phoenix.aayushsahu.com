@@ -4,8 +4,10 @@ defmodule Accumulator.Auth.UserToken do
   alias Accumulator.Auth.UserToken
 
   @rand_size 32
+  @hash_algorithm :sha256
 
   @session_validity_in_days 365
+  @api_validity_in_days 365
   @touch_interval_in_hours 24
 
   schema "users_tokens" do
@@ -78,6 +80,77 @@ defmodule Accumulator.Auth.UserToken do
       update: [set: [last_used_at: fragment("(now() at time zone 'utc')")]]
     )
   end
+
+  @doc """
+  Generates a bearer token for API clients such as the hexa CLI.
+
+  Bearer tokens are not signed, so only their hash is stored. A leaked
+  database then does not expose tokens that can be used.
+
+  Returns the URL-safe encoded token to hand to the client and the
+  struct to insert.
+  """
+  def build_api_token(user) do
+    token = :crypto.strong_rand_bytes(@rand_size)
+    now = NaiveDateTime.utc_now(:second)
+
+    {Base.url_encode64(token, padding: false),
+     %UserToken{token: hash_token(token), context: "api", user_id: user.id, last_used_at: now}}
+  end
+
+  @doc """
+  Checks the encoded API token and returns its lookup query.
+
+  The query returns the user found by the token, if any. The token is
+  valid if its hash matches the database and it was used within the last
+  @api_validity_in_days.
+  """
+  def verify_api_token_query(encoded_token) do
+    with {:ok, hashed_token} <- decode_api_token(encoded_token) do
+      query =
+        from(token in token_and_context_query(hashed_token, "api"),
+          join: user in assoc(token, :user),
+          where: token.last_used_at > ago(@api_validity_in_days, "day"),
+          select: user
+        )
+
+      {:ok, query}
+    end
+  end
+
+  @doc """
+  Returns a query that marks an API token as used now, at most once per
+  @touch_interval_in_hours.
+  """
+  def touch_api_token_query(encoded_token) do
+    with {:ok, hashed_token} <- decode_api_token(encoded_token) do
+      query =
+        from(t in token_and_context_query(hashed_token, "api"),
+          where: t.last_used_at < ago(@touch_interval_in_hours, "hour"),
+          update: [set: [last_used_at: fragment("(now() at time zone 'utc')")]]
+        )
+
+      {:ok, query}
+    end
+  end
+
+  @doc """
+  Returns the query for the API token with the given encoded value.
+  """
+  def api_token_query(encoded_token) do
+    with {:ok, hashed_token} <- decode_api_token(encoded_token) do
+      {:ok, token_and_context_query(hashed_token, "api")}
+    end
+  end
+
+  defp decode_api_token(encoded_token) do
+    case Base.url_decode64(encoded_token, padding: false) do
+      {:ok, token} -> {:ok, hash_token(token)}
+      :error -> :error
+    end
+  end
+
+  defp hash_token(token), do: :crypto.hash(@hash_algorithm, token)
 
   @doc """
   Returns the token struct for the given token value and context.

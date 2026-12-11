@@ -223,20 +223,8 @@ defmodule AccumulatorWeb.BinLive.Edit do
 
     uploaded_files =
       consume_uploaded_entries(socket, :files, fn %{path: path}, entry ->
-        %{client_name: file_name, client_type: file_type} = entry
-        santized_filename = Zarex.sanitize(file_name)
-
-        dest = Path.join([storage_directory, santized_filename])
-        File.cp!(path, dest)
-
-        {:ok,
-         %{
-           name: santized_filename,
-           type: file_type,
-           storage_path: dest,
-           access_path:
-             "/uploads/#{Path.join(Path.basename(storage_directory), santized_filename)}"
-         }}
+        upload = %{path: path, filename: entry.client_name, content_type: entry.client_type}
+        {:ok, Pastes.store_file(upload, storage_directory)}
       end)
 
     paste_changeset =
@@ -244,10 +232,10 @@ defmodule AccumulatorWeb.BinLive.Edit do
       |> Paste.update_changeset(paste_params)
       |> Ecto.Changeset.put_change(
         :expire_at,
-        extend_expiration_time(
-          socket.assigns.paste.expire_at,
-          paste_params["time_duration"],
-          paste_params["time_type"]
+        Pastes.expiration_time(
+          String.to_integer(paste_params["time_duration"]),
+          paste_params["time_type"],
+          socket.assigns.paste.expire_at
         )
       )
       |> assign_files(socket.assigns.paste.files, uploaded_files)
@@ -271,19 +259,6 @@ defmodule AccumulatorWeb.BinLive.Edit do
       end
 
     {:noreply, socket}
-  end
-
-  defp extend_expiration_time(expiratio_time, duration, type) do
-    duration = String.to_integer(duration)
-
-    type =
-      case type do
-        "minute" -> :minute
-        "hour" -> :hour
-        "day" -> :day
-      end
-
-    DateTime.add(expiratio_time, duration, type) |> DateTime.truncate(:second)
   end
 
   defp editing?(socket, paste) do
