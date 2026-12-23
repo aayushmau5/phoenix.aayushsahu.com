@@ -2,6 +2,7 @@ defmodule AccumulatorWeb.DailyDashboardLive do
   use AccumulatorWeb, :live_view
 
   alias Accumulator.Stats
+  alias AccumulatorWeb.DashboardLive.SampleData
   alias Phoenix.LiveView.AsyncResult
 
   @impl true
@@ -13,37 +14,41 @@ defmodule AccumulatorWeb.DailyDashboardLive do
      |> assign(page_title: "Daily Dashboard")
      |> assign(stat_name: default_stat)
      |> assign(:stats, AsyncResult.loading())
+     |> assign(:sample?, false)
      |> start_async(:load_stats, fn ->
-       Stats.get_daily_stats_for_last_n_days(default_stat, 30)
-     end)
-     |> assign_async(:all_stats, fn ->
-       {:ok,
-        %{
-          all_stats: %{
-            main: Stats.get_main_data(),
-            blogs: Stats.get_all_blogs_data()
-          }
-        }}
+       main = Stats.get_main_data()
+       blogs = Stats.get_all_blogs_data()
+       stats = Stats.get_daily_stats_for_last_n_days(default_stat, 30)
+
+       if SampleData.enabled?() && is_nil(main) && blogs == [] && stats == [] do
+         {SampleData.overview(), SampleData.daily(default_stat)}
+       else
+         {%{main: main || %{views: 0}, blogs: blogs, sample?: false}, stats}
+       end
      end)
      |> assign(chart: build_chart())}
   end
 
   @impl true
-  def handle_async(:load_stats, {:ok, stats}, socket) do
+  def handle_async(:load_stats, {:ok, {overview, stats}}, socket) do
     %{chart: chart} = socket.assigns
     view_stats = Enum.map(stats, fn s -> [s.date, s.views] end)
 
     {:noreply,
      socket
      |> assign(:stats, AsyncResult.ok(stats))
-     |> LiveCharts.push_update(chart.id, [%{name: "Main", data: view_stats}])}
+     |> assign(sample?: overview.sample?, all_stats: overview)
+     |> LiveCharts.push_update(chart.id, [%{name: "Visitors", data: view_stats}])}
   end
 
   @impl true
   def handle_event("select:" <> slug, _params, socket) do
     %{chart: chart} = socket.assigns
 
-    stats = Stats.get_daily_stats_for_last_n_days(slug, 30)
+    stats =
+      if socket.assigns.sample?,
+        do: SampleData.daily(slug),
+        else: Stats.get_daily_stats_for_last_n_days(slug, 30)
 
     chart_data =
       if slug == "main" do
@@ -63,28 +68,18 @@ defmodule AccumulatorWeb.DailyDashboardLive do
   end
 
   defp build_chart() do
+    font = "Departure Mono, monospace"
+    labels = %{style: %{colors: "#ffffff", fontFamily: font}}
+
     LiveCharts.build(%{
       type: :area,
       series: [],
       options: %{
-        colors: ["#0f4e28", "#d9ff36"],
-        xaxis: %{
-          type: "datetime",
-          labels: %{
-            style: %{
-              colors: "#ffffff"
-            }
-          }
-        },
-        yaxis: %{
-          min: 0,
-          labels: %{
-            style: %{
-              colors: "#ffffff"
-            }
-          }
-        },
+        colors: ["#71e1bd", "#e999c9"],
+        xaxis: %{type: "datetime", labels: labels, tooltip: %{style: %{fontFamily: font}}},
+        yaxis: %{min: 0, labels: labels},
         chart: %{
+          fontFamily: font,
           animations: %{enabled: true, easing: "linear"},
           zoom: %{enabled: false},
           toolbar: %{show: false}
@@ -92,8 +87,10 @@ defmodule AccumulatorWeb.DailyDashboardLive do
         dataLabels: %{
           enabled: false
         },
-        stroke: %{curve: "smooth"},
+        stroke: %{curve: "stepline", width: 2},
+        grid: %{borderColor: "#37373f"},
         tooltip: %{
+          style: %{fontFamily: font},
           theme: "dark"
         }
       }
@@ -108,39 +105,38 @@ defmodule AccumulatorWeb.DailyDashboardLive do
       <.header class="mb-4" h1_class="text-xl">
         Daily stats
       </.header>
-      <.async_result :let={_stats} assign={@stats}>
+      <span :if={@sample?} class="sample-label">Sample data</span>
+      <.async_result :let={stats} assign={@stats}>
         <:loading>Loading stats...</:loading>
         <:failed :let={_failure}>there was an error loading the stats</:failed>
-        <div class="max-w-2xl">
-          <LiveCharts.chart chart={@chart} />
+        <div class="my-6">
+          <LiveCharts.chart :if={stats != []} chart={@chart} />
+          <p :if={stats == []} class="empty-state">No visits in the last 30 days.</p>
         </div>
-      </.async_result>
-
-      <.async_result :let={all_stats} assign={@all_stats}>
-        <:loading>Loading stats...</:loading>
-        <:failed :let={_failure}>there was an error loading the stats</:failed>
         <div id="stats" class="mt-6">
-          <h3 class="text-lg font-semibold mb-3">Page Stats</h3>
-          <ul class="space-y-2">
-            <li
-              phx-click="select:main"
-              class={"flex items-center justify-between p-2 transition-colors cursor-pointer #{if @stat_name == "main", do: "bg-[#0f4e28]", else: ""}"}
-            >
-              <span class="font-medium">Visitors</span>
-              <span class="flex items-center gap-1 text-sm text-gray-400">
-                <span title="Views">Views: {all_stats.main.views}</span>
-              </span>
+          <h2 class="section-title">Page stats</h2>
+          <ul>
+            <li>
+              <button
+                class="stat-row"
+                phx-click="select:main"
+                aria-pressed={to_string(@stat_name == "main")}
+              >
+                Visitors <span class="muted">Views: {@all_stats.main.views}</span>
+              </button>
             </li>
-            <li
-              :for={stat <- all_stats.blogs}
-              phx-click={"select:#{stat.slug}"}
-              class={"flex items-center justify-between p-2 hover:bg-[#0f4e28] transition-colors cursor-pointer #{if @stat_name == stat.slug, do: "bg-[#0f4e28]", else: ""}"}
-            >
-              <span class="font-medium truncate">{stat.slug}</span>
-              <span class="flex items-center gap-3 text-sm text-gray-400">
-                <span title="Views">Views: {stat.views}</span>
-                <span title="Likes">Likes: {stat.likes}</span>
-              </span>
+            <li :for={stat <- @all_stats.blogs}>
+              <button
+                class="stat-row"
+                phx-click={"select:#{stat.slug}"}
+                aria-pressed={to_string(@stat_name == stat.slug)}
+              >
+                <span class="truncate">{stat.slug}</span>
+                <span class="flex items-center gap-3 muted">
+                  <span>Views: {stat.views}</span>
+                  <span>Likes: {stat.likes}</span>
+                </span>
+              </button>
             </li>
           </ul>
         </div>

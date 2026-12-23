@@ -40,9 +40,9 @@ defmodule AccumulatorWeb.CoreComponents do
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class={[
-        "fixed hidden top-2 right-2 w-80 sm:w-96 z-50 rounded-lg p-3 shadow-md shadow-zinc-900/5 ring-1",
-        @kind == :info && "bg-emerald-50 text-emerald-800 ring-emerald-500 fill-cyan-900",
-        @kind == :error && "bg-rose-50 p-3 text-rose-900 shadow-md ring-rose-500 fill-rose-900"
+        "flash fixed hidden top-2 right-2 z-50 p-3 pr-10",
+        @kind == :info && "accent",
+        @kind == :error && "danger"
       ]}
       {@rest}
     >
@@ -113,7 +113,7 @@ defmodule AccumulatorWeb.CoreComponents do
   def simple_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
-      <div class="space-y-8 mt-10">
+      <div class="space-y-5 mt-6">
         {render_slot(@inner_block, f)}
         <div :for={action <- @actions} class="mt-2 flex items-center justify-between gap-6">
           {render_slot(action, f)}
@@ -139,15 +139,7 @@ defmodule AccumulatorWeb.CoreComponents do
 
   def button(assigns) do
     ~H"""
-    <button
-      type={@type}
-      class={[
-        "phx-submit-loading:opacity-75 bg-[#0f4e28] hover:bg-opacity-90 py-2 px-3",
-        "text-sm font-semibold leading-6 text-white active:text-white/80",
-        @class
-      ]}
-      {@rest}
-    >
+    <button type={@type} class={["action", @class]} {@rest}>
       {render_slot(@inner_block)}
     </button>
     """
@@ -204,7 +196,7 @@ defmodule AccumulatorWeb.CoreComponents do
 
     ~H"""
     <div phx-feedback-for={@name}>
-      <label class="flex items-center gap-4 text-sm leading-6 text-white">
+      <label class="flex items-center gap-3 text-sm leading-6">
         <input type="hidden" name={@name} value="false" />
         <input
           type="checkbox"
@@ -212,7 +204,7 @@ defmodule AccumulatorWeb.CoreComponents do
           name={@name}
           value="true"
           checked={@checked}
-          class="text-[#0f4e28]"
+          class="check"
           {@rest}
         />
         {@label}
@@ -225,11 +217,11 @@ defmodule AccumulatorWeb.CoreComponents do
   def input(%{type: "select"} = assigns) do
     ~H"""
     <div phx-feedback-for={@name}>
-      <.label for={@id}>{@label}</.label>
+      <.label for={@id || @name}>{@label}</.label>
       <select
-        id={@id}
+        id={@id || @name}
         name={@name}
-        class="text-black block py-2 px-1 rounded-md focus:outline-none focus:ring-zinc-500 focus:border-zinc-500 text-sm w-[140px]"
+        class={["field", @errors != [] && "field-error"]}
         multiple={@multiple}
         {@rest}
       >
@@ -244,17 +236,11 @@ defmodule AccumulatorWeb.CoreComponents do
   def input(%{type: "textarea"} = assigns) do
     ~H"""
     <div phx-feedback-for={@name}>
-      <.label for={@id}>{@label}</.label>
+      <.label for={@id || @name}>{@label}</.label>
       <textarea
         id={@id || @name}
         name={@name}
-        class={[
-          "mt-2 block min-h-[6rem] w-full border-zinc-300 py-[7px] px-[11px] font-sans",
-          "text-zinc-900 focus:border-zinc-400 focus:outline-none focus:ring-4 focus:ring-zinc-800/5 sm:text-sm sm:leading-6",
-          "phx-no-feedback:border-zinc-300 phx-no-feedback:focus:border-zinc-400 phx-no-feedback:focus:ring-zinc-800/5",
-          "border-zinc-300 focus:border-zinc-400 focus:ring-zinc-800/5",
-          @errors != [] && "border-rose-400 focus:border-rose-400 focus:ring-rose-400/10"
-        ]}
+        class={["field", @errors != [] && "field-error"]}
         {@rest}
       >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
       <.error :for={msg <- @errors}>{msg}</.error>
@@ -265,25 +251,56 @@ defmodule AccumulatorWeb.CoreComponents do
   def input(assigns) do
     ~H"""
     <div phx-feedback-for={@name}>
-      <.label for={@id}>{@label}</.label>
+      <.label for={@id || @name}>{@label}</.label>
       <input
         type={@type}
         name={@name}
         id={@id || @name}
         value={Phoenix.HTML.Form.normalize_value(@type, @value)}
-        class={[
-          "mt-2 block w-full border-zinc-300 py-[7px] px-[11px] font-sans",
-          "text-zinc-900 focus:outline-none focus:ring-4 sm:text-sm sm:leading-6",
-          "phx-no-feedback:border-zinc-300 phx-no-feedback:focus:border-zinc-400 phx-no-feedback:focus:ring-zinc-800/5",
-          "border-zinc-300 focus:border-zinc-400 focus:ring-zinc-800/5",
-          @errors != [] && "border-rose-400 focus:border-rose-400 focus:ring-rose-400/10"
-        ]}
+        class={["field", @errors != [] && "field-error"]}
         {@rest}
       />
       <.error :for={msg <- @errors}>{msg}</.error>
     </div>
     """
   end
+
+  attr :upload, :any, required: true
+  attr :label, :string, required: true
+  attr :target, :any, default: nil
+
+  def file_upload(assigns) do
+    ~H"""
+    <div>
+      <.label for={@upload.ref}>{@label}</.label>
+      <.live_file_input class="file-input" upload={@upload} />
+      <div :for={entry <- @upload.entries} class="list-row flex items-center gap-3">
+        <div class="flex-1 min-w-0">
+          {entry.client_name}
+          <div class="text-sm muted">{entry.client_type}</div>
+          <progress value={entry.progress} max="100" aria-label={entry.client_name}>
+            {entry.progress}%
+          </progress>
+          <.error :for={err <- upload_errors(@upload, entry)}>{upload_error(err)}</.error>
+        </div>
+        <.button
+          type="button"
+          class="action-secondary"
+          phx-target={@target}
+          phx-click="cancel-upload"
+          phx-value-ref={entry.ref}
+        >
+          Cancel
+        </.button>
+      </div>
+      <.error :for={err <- upload_errors(@upload)}>{upload_error(err)}</.error>
+    </div>
+    """
+  end
+
+  defp upload_error(:too_large), do: "Too large"
+  defp upload_error(:not_accepted), do: "You have selected an unacceptable file type"
+  defp upload_error(:too_many_files), do: "You have selected too many files"
 
   @doc """
   Renders a label.
@@ -293,7 +310,7 @@ defmodule AccumulatorWeb.CoreComponents do
 
   def label(assigns) do
     ~H"""
-    <label for={@for} class="block text-sm font-semibold leading-6 text-white">
+    <label for={@for} class="field-label">
       {render_slot(@inner_block)}
     </label>
     """
@@ -306,8 +323,8 @@ defmodule AccumulatorWeb.CoreComponents do
 
   def error(assigns) do
     ~H"""
-    <p class="phx-no-feedback:hidden mt-3 flex gap-3 text-sm leading-6 text-rose-600">
-      <Heroicons.exclamation_circle mini class="mt-0.5 h-5 w-5 flex-none fill-rose-500" />
+    <p class="phx-no-feedback:hidden mt-3 flex gap-3 text-sm leading-6 danger">
+      <Heroicons.exclamation_circle mini class="mt-0.5 h-5 w-5 flex-none fill-current" />
       {render_slot(@inner_block)}
     </p>
     """
@@ -370,30 +387,31 @@ defmodule AccumulatorWeb.CoreComponents do
       end
 
     ~H"""
-    <div class="overflow-y-auto px-4 sm:overflow-visible sm:px-0">
-      <table class="w-[40rem] sm:w-full">
-        <thead class="text-left text-[0.8125rem] leading-6 text-zinc-500">
+    <div class="overflow-x-auto">
+      <table class="min-w-[40rem] w-full">
+        <thead class="text-left text-[0.8125rem] leading-6 text-zinc-400">
           <tr>
             <th
               :for={col <- @col}
-              phx-click={Map.get(col, :click)}
-              class="p-0 pb-4 pr-6 font-normal cursor-pointer"
+              aria-sort={
+                if @sort_key == col[:name],
+                  do: if(@sort_order == "asc", do: "ascending", else: "descending")
+              }
+              class="p-0 pb-4 pr-6 font-normal"
             >
-              <div class="flex items-center gap-1">
-                <span :if={@sort_key == col[:name]} class="text-[#116a34] text-sm">
-                  {col[:label]}
+              <button
+                type="button"
+                phx-click={col[:click]}
+                class={[
+                  "flex items-center gap-1 text-sm",
+                  @sort_key == col[:name] && "text-[#71e1bd]"
+                ]}
+              >
+                {col[:label]}
+                <span :if={@sort_key == col[:name]} aria-hidden="true">
+                  {if @sort_order == "asc", do: "↑", else: "↓"}
                 </span>
-                <span :if={@sort_key != col[:name]} class="text-sm">{col[:label]}</span>
-                <%= if @sort_key == col[:name] do %>
-                  <%= if @sort_order == "asc" do %>
-                    <Heroicons.arrow_up_circle class="w-5 h-5 inline text-[#116a34]" />
-                  <% else %>
-                    <Heroicons.arrow_down_circle class="w-5 h-5 inline text-[#116a34]" />
-                  <% end %>
-                <% else %>
-                  <div class="w-5 h-5 inline-block"></div>
-                <% end %>
-              </div>
+              </button>
             </th>
           </tr>
         </thead>
@@ -402,14 +420,14 @@ defmodule AccumulatorWeb.CoreComponents do
           phx-update={match?(%Phoenix.LiveView.LiveStream{}, @rows) && "stream"}
           class="relative divide-y divide-zinc-800 border-t border-zinc-800 text-sm leading-6 text-white"
         >
-          <tr :for={row <- @rows} id={@row_id && @row_id.(row)} class="group hover:bg-[#0f4e28]">
+          <tr :for={row <- @rows} id={@row_id && @row_id.(row)} class="group hover:bg-[#1b3340]">
             <td
               :for={{col, i} <- Enum.with_index(@col)}
               phx-click={@row_click && @row_click.(row)}
               class={["relative p-0", @row_click && "hover:cursor-pointer"]}
             >
               <div class="block py-4 pr-6">
-                <span class="absolute -inset-y-px right-0 -left-4 group-hover:bg-[#0f4e28]" />
+                <span class="absolute -inset-y-px right-0 -left-4 group-hover:bg-[#1b3340]" />
                 <span class={["relative", i == 0 && "font-semibold"]}>
                   {render_slot(col, @row_item.(row))}
                 </span>
@@ -445,10 +463,7 @@ defmodule AccumulatorWeb.CoreComponents do
 
   def back(assigns) do
     ~H"""
-    <.link
-      navigate={@navigate}
-      class="px-2 py-[0.1rem] bg-[#116a34b5] text-md inline-flex items-center gap-1 mb-4 font-semibold leading-6"
-    >
+    <.link navigate={@navigate} class="route-link">
       <Heroicons.arrow_left solid class="w-3 h-3 stroke-current inline" />
       {render_slot(@inner_block)}
     </.link>
@@ -464,10 +479,7 @@ defmodule AccumulatorWeb.CoreComponents do
 
   def forward(assigns) do
     ~H"""
-    <.link
-      navigate={@navigate}
-      class="px-2 py-[0.1rem] bg-[#116a34b5] text-md inline-flex items-center gap-1 mb-4 font-semibold leading-6"
-    >
+    <.link navigate={@navigate} class="route-link">
       {render_slot(@inner_block)}
       <Heroicons.arrow_right solid class="w-3 h-3 stroke-current" />
     </.link>
@@ -556,10 +568,7 @@ defmodule AccumulatorWeb.CoreComponents do
   def navbar_link(assigns) do
     ~H"""
     <li>
-      <.link
-        navigate={@to}
-        class="flex items-center p-2 hover:bg-[#373739] hover:text-white transition-colors duration-150 group"
-      >
+      <.link href={@to} class="flex items-center p-2">
         <div class={["flex gap-2 items-center", @class]}>
           {render_slot(@inner_block)}
         </div>

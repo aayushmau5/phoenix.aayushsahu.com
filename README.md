@@ -9,6 +9,7 @@ Accumulator is a personal productivity and data tracking application built with 
 - Show current page viewers using Phoenix Presence
 - Sort and organize blog analytics data
 - Monitor page view counts across [my website](https://aayushsahu.com)
+- Empty development and test dashboards display labeled sample data in memory. Production uses real analytics only.
 
 ### Notes System
 - Create and organize notes in workspaces
@@ -22,11 +23,6 @@ Accumulator is a personal productivity and data tracking application built with 
 - Set expiration times
 - File attachment support
 - Automatic cleanup of expired pastes
-
-### Spotify Integration
-- Display currently playing track
-- Show top tracks and artists
-- Auto-refreshes data on scheduled intervals
 
 ### Plant Management
 - Track houseplants watering schedules
@@ -69,11 +65,11 @@ This application is configured for deployment on Fly.io using the included `fly.
 
 The application uses Phoenix PubSub and Presence for real-time features:
 
-1. **Data Collection**: Various endpoints collect data (website visits, Spotify plays, etc.)
+1. **Data Collection**: Various endpoints collect data (website visits, blog likes, and comments)
 2. **Storage**: Data is stored in PostgreSQL
 3. **Real-time Updates**: When data changes, PubSub messages notify relevant components
 4. **LiveView**: Phoenix LiveView ensures UI is always in sync with the latest data
-5. **Scheduled Updates**: Background jobs regularly refresh external data (Spotify, etc.)
+5. **Scheduled Updates**: Background jobs clear expired pastes and check plant watering schedules.
 
 ### Dashboard Flow
 

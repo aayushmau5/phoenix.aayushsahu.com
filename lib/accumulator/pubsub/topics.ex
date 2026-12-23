@@ -9,7 +9,6 @@ defmodule Accumulator.PubSub.Topics do
   topic(:paste_updates, "paste_updates:{paste_id}")
 
   # Static topics (local only)
-  def spotify_now_playing, do: "spotify:now_playing_update"
   def paste_event, do: "paste_event"
   def notes_event, do: "notes-pubsub-event"
   def local_update_count, do: "local:update:count"

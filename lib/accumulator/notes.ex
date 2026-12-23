@@ -140,7 +140,7 @@ defmodule Accumulator.Notes do
   end
 
   def subscribe() do
-    Bus.subscribe(@pubsub, NotesChanged)
+    Bus.subscribe(@pubsub, NotesChanged.topic())
   end
 
   def broadcast!(message) do

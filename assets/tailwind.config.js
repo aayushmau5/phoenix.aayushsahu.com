@@ -7,12 +7,13 @@ module.exports = {
   content: ["./js/**/*.js", "../lib/*_web.ex", "../lib/*_web/**/*.*ex"],
   theme: {
     extend: {
+      fontSize: { sm: ["0.8125rem", "1.25rem"] },
       colors: {
         brand: "#FD4F00",
       },
     },
     fontFamily: {
-      mono: ['"Proto Mono"', "Arial"],
+      mono: ['"Departure Mono"', "monospace"],
       sans: ['"Berkeley Mono"', "monospace"],
     },
   },

@@ -21,8 +21,6 @@ if System.get_env("PHX_SERVER") do
 end
 
 config :accumulator,
-  client_id: System.get_env("SPOTIFY_CLIENT_ID"),
-  client_secret: System.get_env("SPOTIFY_CLIENT_SECRET"),
   admin_email: System.get_env("ADMIN_EMAIL"),
   meowui_secret: System.get_env("MEOWUI_SECRET")
 

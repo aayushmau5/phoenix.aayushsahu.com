@@ -4,14 +4,10 @@
   Comments Dashboard
 </.header>
 
-<div class="flex items-center justify-between mb-4">
-  <form phx-change="filter_by_blog" class="flex items-center space-x-2">
-    <.label for="blog_slug">Filter by Blog:</.label>
-    <select
-      id="blog_slug"
-      name="blog_slug"
-      class="text-black block py-2 px-1 rounded-md focus:outline-none focus:ring-zinc-500 focus:border-zinc-500 text-sm w-[200px]"
-    >
+<div class="flex flex-wrap gap-3 items-center justify-between mb-4">
+  <form phx-change="filter_by_blog" class="max-w-full">
+    <.label for="blog_slug">Filter by blog</.label>
+    <select id="blog_slug" name="blog_slug" class="field">
       <option value="">All Blogs</option>
       <%= for blog_slug <- @blog_slugs do %>
         <option value={blog_slug} selected={@selected_blog_slug == blog_slug}>
@@ -21,7 +17,7 @@
     </select>
   </form>
 
-  <.button phx-click="refresh" class="text-sm">
+  <.button phx-click="refresh">
     Refresh
   </.button>
 </div>
@@ -50,7 +46,7 @@
 
 <%= if @loading do %>
   <.square class="text-center">
-    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-[#36B5C1] mx-auto"></div>
+    <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-[#71e1bd] mx-auto"></div>
     <div class="mt-2 text-sm text-zinc-300">Loading comments...</div>
   </.square>
 <% else %>
@@ -71,9 +67,9 @@
         <!-- Parent Comment -->
         <.square class="hover:bg-zinc-800 hover:bg-opacity-50 transition-colors">
           <div class="flex items-start justify-between">
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center space-x-2 mb-2">
-                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#36B5C1] bg-opacity-20 text-[#36B5C1]">
+            <div class="flex-1 min-w-0 break-words">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#71e1bd] bg-opacity-20 text-[#71e1bd]">
                   Comment
                 </span>
 
@@ -93,7 +89,7 @@
                 <span class="text-sm text-zinc-300 ml-1">{comment.blog_slug}</span>
               </div>
 
-              <div class="text-sm text-zinc-200 mb-2 font-sans">
+              <div class="text-sm text-zinc-200 mb-2">
                 {truncate_content(comment.content, 200)}
               </div>
 
@@ -112,7 +108,7 @@
               <button
                 phx-click="open_delete_modal"
                 phx-value-comment_id={comment.id}
-                class="inline-flex items-center px-2 py-1 text-xs font-medium rounded text-red-300 bg-red-600 bg-opacity-20 hover:bg-opacity-30 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50"
+                class="action action-danger"
               >
                 Delete
               </button>
@@ -125,9 +121,9 @@
           <div class="ml-6">
             <.square class="hover:bg-zinc-800 hover:bg-opacity-50 transition-colors border-l-2 border-zinc-600">
               <div class="flex items-start justify-between">
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center space-x-2 mb-2">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-600 bg-opacity-20 text-blue-300">
+                <div class="flex-1 min-w-0 break-words">
+                  <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-[#8aafff] bg-opacity-20 text-[#8aafff]">
                       Reply
                     </span>
 
@@ -142,7 +138,7 @@
                     </span>
                   </div>
 
-                  <div class="text-sm text-zinc-200 mb-2 font-sans">
+                  <div class="text-sm text-zinc-200 mb-2">
                     {truncate_content(reply.content, 200)}
                   </div>
                 </div>
@@ -151,7 +147,7 @@
                   <button
                     phx-click="open_delete_modal"
                     phx-value-comment_id={reply.id}
-                    class="inline-flex items-center px-2 py-1 text-xs font-medium rounded text-red-300 bg-red-600 bg-opacity-20 hover:bg-opacity-30 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-opacity-50"
+                    class="action action-danger"
                   >
                     Delete
                   </button>
@@ -176,10 +172,10 @@
       &#8203;
     </span>
 
-    <div class="inline-block align-bottom bg-[#1f1f1f] border border-zinc-600 px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
+    <div class="inline-block align-bottom dialog px-4 pt-5 pb-4 text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full sm:p-6">
       <div class="sm:flex sm:items-start">
-        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-600 bg-opacity-20 sm:mx-0 sm:h-10 sm:w-10">
-          <svg class="h-6 w-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 danger sm:mx-0 sm:h-10 sm:w-10">
+          <svg class="h-6 w-6 danger" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -197,15 +193,15 @@
             <p class="text-sm text-zinc-300">
               Are you sure you want to delete this comment? This action cannot be undone.
               <%= if @comment_to_delete && @comment_to_delete.replies && length(@comment_to_delete.replies) > 0 do %>
-                <strong class="text-red-400">
+                <strong class="danger">
                   This will also delete all replies to this comment.
                 </strong>
               <% end %>
             </p>
             <%= if @comment_to_delete do %>
-              <div class="mt-3 p-3 bg-zinc-800 bg-opacity-50 border border-zinc-600 rounded-md">
+              <div class="mt-3 p-3 bg-zinc-800 bg-opacity-50 border border-zinc-600">
                 <p class="text-sm font-medium text-white">Comment Preview:</p>
-                <p class="text-sm text-zinc-300 mt-1 font-sans">
+                <p class="text-sm text-zinc-300 mt-1">
                   "{truncate_content(@comment_to_delete.content, 100)}"
                 </p>
                 <p class="text-xs text-zinc-400 mt-1">
@@ -218,18 +214,15 @@
           </div>
         </div>
       </div>
-      <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
+      <div class="mt-5 flex gap-2 flex-row-reverse">
         <.button
           phx-click="delete_comment"
           phx-value-comment_id={@comment_to_delete && @comment_to_delete.id}
-          class="bg-red-600 hover:bg-red-700 sm:ml-3 sm:w-auto"
+          class="action-danger"
         >
           Delete
         </.button>
-        <.button
-          phx-click="close_delete_modal"
-          class="bg-zinc-600 hover:bg-zinc-700 mt-3 sm:mt-0 sm:w-auto"
-        >
+        <.button phx-click="close_delete_modal" class="action-secondary">
           Cancel
         </.button>
       </div>

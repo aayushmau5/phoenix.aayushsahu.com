@@ -43,21 +43,6 @@ Hooks.LocalTime = {
   },
 };
 
-Hooks.LocalDate = {
-  mounted() {
-    // Set the date input to today's local date if it's empty
-    if (!this.el.value) {
-      const today = new Date();
-      const year = today.getFullYear();
-      const month = String(today.getMonth() + 1).padStart(2, "0");
-      const day = String(today.getDate()).padStart(2, "0");
-      this.el.value = `${year}-${month}-${day}`;
-      // Trigger change event so LiveView picks it up
-      this.el.dispatchEvent(new Event("input", { bubbles: true }));
-    }
-  },
-};
-
 // For notes
 Hooks.ScrollToBottom = {
   mounted() {
@@ -188,13 +173,6 @@ window.addEventListener("phx:notes-workspace-modal", ({ detail }) => {
   window.liveSocket.execJS(modalEl, modalEl.getAttribute(detail.attr));
 });
 
-window.addEventListener("phx:close_modal", ({ detail }) => {
-  const modalEl = document.querySelector(detail.to);
-  if (modalEl) {
-    window.liveSocket.execJS(modalEl, modalEl.getAttribute("data-cancel"));
-  }
-});
-
 let csrfToken = document
   .querySelector("meta[name='csrf-token']")
   .getAttribute("content");
@@ -205,7 +183,7 @@ let liveSocket = new LiveSocket("/live", Socket, {
 
 // Show progress bar on live navigation and form submits
 topbar.config({
-  barColors: { 0: "#116a34" },
+  barColors: { 0: "#8badff" },
   shadowColor: "rgba(0, 0, 0, .3)",
 });
 window.addEventListener("phx:page-loading-start", (_info) => topbar.show(300));

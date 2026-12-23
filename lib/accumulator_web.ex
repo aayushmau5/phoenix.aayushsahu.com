@@ -89,7 +89,6 @@ defmodule AccumulatorWeb do
 
       # Custom components
       import AccumulatorWeb.DashboardComponents
-      import AccumulatorWeb.SpotifyComponents
       import AccumulatorWeb.BinComponents
       import AccumulatorWeb.NotesComponents
 

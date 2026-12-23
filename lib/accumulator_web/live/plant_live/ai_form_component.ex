@@ -19,32 +19,7 @@ defmodule AccumulatorWeb.PlantLive.AIFormComponent do
         phx-change="image-validate"
         phx-submit="image-save"
       >
-        <label class="block font-bold" for={@uploads.image.ref}>Image</label>
-        <.live_file_input style="margin-top:10px;" upload={@uploads.image} />
-        <div :for={entry <- @uploads.image.entries} class="flex justify-between">
-          <div>
-            <div>{entry.client_name}</div>
-            <div class="text-sm opacity-30">{entry.client_type}</div>
-            <button
-              type="button"
-              phx-target={@myself}
-              phx-click="cancel-upload"
-              phx-value-ref={entry.ref}
-              class="block text-sm"
-            >
-              Cancel
-            </button>
-            <%= for err <- upload_errors(@uploads.image, entry) do %>
-              <p class="text-sm text-red-500">{error_to_string(err)}</p>
-            <% end %>
-          </div>
-
-          <div>
-            <progress class="rounded-md" value={entry.progress} max="100">
-              {entry.progress}%
-            </progress>
-          </div>
-        </div>
+        <.file_upload label="Image" upload={@uploads.image} target={@myself} />
 
         <:actions>
           <.button phx-disable-with="Uploading...">
@@ -55,7 +30,7 @@ defmodule AccumulatorWeb.PlantLive.AIFormComponent do
 
       <div :if={@type == :processing} class="text-center">Processing Image...</div>
 
-      <div :if={@type == :error} class="text-center text-red-500">{@ai_error}</div>
+      <div :if={@type == :error} class="text-center danger">{@ai_error}</div>
 
       <img :if={@type == :form} src={@image_url} class="h-64 w-auto mx-auto" />
 
@@ -75,11 +50,7 @@ defmodule AccumulatorWeb.PlantLive.AIFormComponent do
         <.input field={@form[:potting_notes]} label="Potting Notes" />
 
         <:actions>
-          <.button
-            phx-disable-with="Saving..."
-            disabled={length(@form.errors) !== 0}
-            class="disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+          <.button phx-disable-with="Saving..." disabled={length(@form.errors) !== 0}>
             Save Plant
           </.button>
         </:actions>
@@ -204,10 +175,6 @@ defmodule AccumulatorWeb.PlantLive.AIFormComponent do
       _ -> true
     end
   end
-
-  defp error_to_string(:too_large), do: "Too large"
-  defp error_to_string(:not_accepted), do: "You have selected an unacceptable file type"
-  defp error_to_string(:too_many_files), do: "You have selected too many files"
 
   defp get_storage_dir() do
     storage_directory = Path.join([Application.fetch_env!(:accumulator, :upload_dir), "plants"])

@@ -28,21 +28,18 @@ defmodule AccumulatorWeb.PhotosLive do
 
       <div class="mb-4 flex items-center justify-between">
         <div class="flex items-baseline gap-2">
-          <span class="text-xl font-bold">Photos</span>
+          <h1>Photos</h1>
           <span id="photos-count" class="text-sm text-zinc-500">{@count}</span>
         </div>
         <div class="hidden items-center gap-4 md:flex">
           <span class="text-xs text-zinc-500">Drop anywhere or paste</span>
-          <label
-            for={@uploads.photos.ref}
-            class="flex cursor-pointer items-center gap-1 bg-[#0f4e28] px-3 py-2 text-sm font-semibold transition hover:bg-[#13643a]"
-          >
+          <label for={@uploads.photos.ref} class="action">
             <Heroicons.plus class="h-4" /> Add photos
           </label>
         </div>
       </div>
 
-      <p :for={err <- upload_errors(@uploads.photos)} class="mb-3 text-sm text-red-400">
+      <p :for={err <- upload_errors(@uploads.photos)} class="mb-3 text-sm danger">
         {error_to_string(err)}
       </p>
 
@@ -60,21 +57,18 @@ defmodule AccumulatorWeb.PhotosLive do
               <span class="truncate text-xs text-zinc-400">{entry.client_name}</span>
               <%= if upload_errors(@uploads.photos, entry) == [] do %>
                 <div class="mt-1 h-1 bg-zinc-700">
-                  <div class="h-1 bg-green-500 transition-all" style={"width: #{entry.progress}%"}>
+                  <div class="h-1 bg-[#71e1bd] transition-all" style={"width: #{entry.progress}%"}>
                   </div>
                 </div>
               <% else %>
-                <p
-                  :for={err <- upload_errors(@uploads.photos, entry)}
-                  class="mt-1 text-xs text-red-400"
-                >
+                <p :for={err <- upload_errors(@uploads.photos, entry)} class="mt-1 text-xs danger">
                   {error_to_string(err)}
                 </p>
                 <button
                   type="button"
                   phx-click="cancel_upload"
                   phx-value-ref={entry.ref}
-                  class="mt-1 self-start text-xs underline"
+                  class="action action-secondary mt-1 self-start"
                 >
                   Dismiss
                 </button>
@@ -104,8 +98,8 @@ defmodule AccumulatorWeb.PhotosLive do
               phx-click="select"
               phx-value-id={photo.id}
               class={[
-                "group relative aspect-square overflow-hidden bg-[#1d1d1f] focus:outline-none",
-                selected?(@selected, photo) && "outline outline-2 outline-offset-2 outline-green-400"
+                "group relative aspect-square overflow-hidden bg-[#1d1d1f]",
+                selected?(@selected, photo) && "outline outline-2 outline-offset-2 outline-[#8aafff]"
               ]}
             >
               <img
@@ -133,8 +127,9 @@ defmodule AccumulatorWeb.PhotosLive do
             type="button"
             phx-click="close_panel"
             aria-label="Close"
-            class="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-zinc-600 md:hidden"
+            class="action action-secondary action-icon ml-auto mb-3 flex md:hidden"
           >
+            <Heroicons.x_mark class="h-4" />
           </button>
 
           <img
@@ -151,7 +146,7 @@ defmodule AccumulatorWeb.PhotosLive do
               phx-click="select_adjacent"
               phx-value-dir="prev"
               aria-label="Previous photo"
-              class="flex h-9 w-9 shrink-0 items-center justify-center border border-zinc-700 hover:bg-[#373739]"
+              class="action action-secondary action-icon"
             >
               <Heroicons.chevron_left class="h-4" />
             </button>
@@ -167,7 +162,7 @@ defmodule AccumulatorWeb.PhotosLive do
               phx-click="select_adjacent"
               phx-value-dir="next"
               aria-label="Next photo"
-              class="flex h-9 w-9 shrink-0 items-center justify-center border border-zinc-700 hover:bg-[#373739]"
+              class="action action-secondary action-icon"
             >
               <Heroicons.chevron_right class="h-4" />
             </button>
@@ -178,7 +173,7 @@ defmodule AccumulatorWeb.PhotosLive do
             id={"photo-details-form-#{@selected.id}"}
             phx-change="save_details"
             phx-submit="save_details"
-            class="mt-1"
+            class="mt-3 space-y-3"
           >
             <input type="hidden" name="photo_id" value={@selected.id} />
             <.input
@@ -197,7 +192,7 @@ defmodule AccumulatorWeb.PhotosLive do
               type="button"
               phx-click="delete"
               data-confirm="Delete this photo? This removes its files too."
-              class="flex items-center gap-1 text-red-400 hover:text-red-300"
+              class="action action-danger"
             >
               <Heroicons.trash class="h-4" /> Delete
             </button>
@@ -208,7 +203,7 @@ defmodule AccumulatorWeb.PhotosLive do
       <label
         :if={!@selected}
         for={@uploads.photos.ref}
-        class="fixed inset-x-4 bottom-4 z-20 flex h-12 cursor-pointer items-center justify-center gap-2 bg-[#0f4e28] font-semibold active:bg-[#13643a] md:hidden"
+        class="fixed inset-x-4 bottom-4 z-20 action h-12 md:hidden"
       >
         <Heroicons.plus class="h-5" /> Add photos
       </label>
@@ -407,8 +402,8 @@ defmodule AccumulatorWeb.PhotosLive do
   defp save_state_text(:error), do: "Not saved, check the fields"
   defp save_state_text(:idle), do: ""
 
-  defp save_state_class(:saved), do: "text-green-400"
-  defp save_state_class(:error), do: "text-red-400"
+  defp save_state_class(:saved), do: "accent"
+  defp save_state_class(:error), do: "danger"
   defp save_state_class(:idle), do: "text-zinc-500"
 
   defp error_to_string(:too_large), do: "Too large (max 30 MB)"

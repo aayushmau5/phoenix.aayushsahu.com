@@ -14,18 +14,14 @@ defmodule AccumulatorWeb.BinLive.Edit do
   def render(assigns) do
     ~H"""
     <div>
-      <div class="mb-2 text-xl font-bold">LiveBin</div>
-
-      <.back navigate={~p"/bin"}>
-        Back
-      </.back>
+      <.back navigate={~p"/bin"}>LiveBin</.back>
 
       <div :if={@loading}>Loading...</div>
-      <div :if={@editing} class="text-center font-bold mt-2">
+      <div :if={@editing} class="empty-state">
         Someone else is editing the form. Try again after some time.
       </div>
       <.render_or_show_error :if={!@loading and !@editing} paste={@paste}>
-        <h1 class="text-center text-xl font-bold">Edit paste</h1>
+        <h1>Edit paste</h1>
         <.simple_form
           for={@form}
           id="paste_form"
@@ -44,22 +40,24 @@ defmodule AccumulatorWeb.BinLive.Edit do
           />
 
           <div :if={@paste.files != []}>
-            <p class="block font-semibold text-sm">Files</p>
-            <div
-              :for={{file, index} <- Enum.with_index(@paste.files)}
-              class="mt-2 bg-white bg-opacity-5 p-2 rounded-md"
-            >
+            <p class="field-label">Files</p>
+            <div :for={{file, index} <- Enum.with_index(@paste.files)} class="list-row">
               <a
                 href={file.access_path}
                 class={"#{if Map.get(file, :deleted) == true, do: "opacity-30", else: ""}"}
               >
                 {file.name}
               </a>
-              <div class="text-sm opacity-40">{file.type}</div>
+              <div class="muted text-sm mb-2">{file.type}</div>
               <%= if Map.get(file, :deleted) == true do %>
                 <div class="flex items-center justify-between gap-2">
                   <p class="text-sm opacity-50">Deleted</p>
-                  <button type="button" phx-click="undo-remove-file" phx-value-index={index}>
+                  <button
+                    type="button"
+                    class="action action-secondary"
+                    phx-click="undo-remove-file"
+                    phx-value-index={index}
+                  >
                     Undo
                   </button>
                 </div>
@@ -68,7 +66,7 @@ defmodule AccumulatorWeb.BinLive.Edit do
                   type="button"
                   phx-click="remove-file"
                   phx-value-index={index}
-                  class="text-sm text-red-400"
+                  class="action action-danger"
                 >
                   Remove
                 </button>
@@ -76,64 +74,33 @@ defmodule AccumulatorWeb.BinLive.Edit do
             </div>
           </div>
 
-          <%!-- File uploads --%>
-          <label class="block font-semibold text-sm" for={@uploads.files.ref}>Add Files</label>
-          <.live_file_input style="margin-top:10px;" upload={@uploads.files} />
-          <div :for={entry <- @uploads.files.entries} class="flex justify-between">
-            <div>
-              <div>{entry.client_name}</div>
-              <div class="text-sm opacity-30">{entry.client_type}</div>
-              <button
-                type="button"
-                phx-click="cancel-upload"
-                phx-value-ref={entry.ref}
-                class="block text-sm"
-              >
-                Cancel
-              </button>
-              <%= for err <- upload_errors(@uploads.files, entry) do %>
-                <p class="text-sm text-red-500">{error_to_string(err)}</p>
-              <% end %>
-            </div>
+          <.file_upload label="Add files" upload={@uploads.files} />
 
-            <div>
-              <progress class="rounded-md" value={entry.progress} max="100">
-                {entry.progress}%
-              </progress>
-            </div>
-          </div>
-
-          <div :if={@file_limit_exceeded?} class="text-red-500">
+          <div :if={@file_limit_exceeded?} class="danger">
             File limit exceeded
           </div>
 
-          <%= for err <- upload_errors(@uploads.files) do %>
-            <p class="text-sm text-red-500">{error_to_string(err)}</p>
-          <% end %>
+          <div>Expires <.local_time id="paste-expire-time" date={@paste.expire_at} /></div>
 
-          <div>Expires at: <.local_time id="paste-expire-time" date={@paste.expire_at} /></div>
-
-          <.input
-            field={@form[:time_duration]}
-            type="number"
-            id="paste_expire_duration"
-            label="Extend Expire Duration"
-            required
-          />
-          <.input
-            field={@form[:time_type]}
-            type="select"
-            id="paste_expire_type"
-            label="Expire Type"
-            options={["minute", "hour", "day"]}
-            required
-          />
+          <div class="grid grid-cols-2 gap-4">
+            <.input
+              field={@form[:time_duration]}
+              type="number"
+              id="paste_expire_duration"
+              label="Extend by"
+              required
+            />
+            <.input
+              field={@form[:time_type]}
+              type="select"
+              id="paste_expire_type"
+              label="Unit"
+              options={["minute", "hour", "day"]}
+              required
+            />
+          </div>
           <:actions>
-            <.button
-              class="disabled:bg-red-400"
-              disabled={@submit_disabled || @file_limit_exceeded?}
-              phx-disable-with="Saving..."
-            >
+            <.button disabled={@submit_disabled || @file_limit_exceeded?} phx-disable-with="Saving...">
               Save
             </.button>
           </:actions>
@@ -348,8 +315,4 @@ defmodule AccumulatorWeb.BinLive.Edit do
       _ -> true
     end
   end
-
-  defp error_to_string(:too_large), do: "Too large"
-  defp error_to_string(:not_accepted), do: "You have selected an unacceptable file type"
-  defp error_to_string(:too_many_files), do: "You have selected too many files"
 end

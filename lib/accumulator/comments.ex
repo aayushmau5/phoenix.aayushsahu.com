@@ -145,7 +145,7 @@ defmodule Accumulator.Comments do
   end
 
   def subscribe do
-    Bus.subscribe(@pubsub, Changed)
+    Bus.subscribe(@pubsub, Changed.topic())
   end
 
   defp broadcast_change(type, comment) do

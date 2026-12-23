@@ -9,53 +9,34 @@ defmodule AccumulatorWeb.BinLive.Show do
   def render(assigns) do
     ~H"""
     <div>
-      <div class="mb-2 text-xl font-bold">LiveBin</div>
-
-      <.back navigate={~p"/bin"}>
-        Back
-      </.back>
-
-      <div :if={@is_loading}>Loading...</div>
+      <.back navigate={~p"/bin"}>LiveBin</.back>
+      <p :if={@is_loading} class="empty-state">Loading...</p>
 
       <.render_or_show_error :if={!@is_loading} paste={@paste}>
-        <div>
-          <div class="mt-4 text-xl font-bold font-sans">{@paste.title}</div>
-          <div>Expires at: <.local_time id="paste-expire-time" date={@paste.expire_at} /></div>
-          <div class="flex gap-2">
-            <button
-              disabled={!@enable_edit}
-              phx-click="edit"
-              class="flex w-max items-center gap-1 mt-2 px-2 py-1 bg-[#116a34] hover:bg-opacity-80 disabled:opacity-30"
-            >
-              <Heroicons.pencil_square class="h-5" /> Edit
-            </button>
-            <button
-              phx-click="delete"
-              class="flex w-max items-center gap-1 mt-2 px-2 py-1 bg-[#116a34] hover:bg-opacity-80"
-            >
-              <Heroicons.trash class="h-5" /> Delete
-            </button>
-          </div>
-          <button
-            phx-click={JS.dispatch("phx:copy", to: "#copy-content")}
-            class="flex w-max items-center gap-1 text-sm ml-auto my-2 px-2 py-1 bg-[#116a34] hover:bg-opacity-80"
-          >
-            <Heroicons.clipboard class="h-5" /> <span id="copy-button-text">Copy</span>
-          </button>
-          <pre
-            id="copy-content"
-            class="font-sans mb-5 bg-white bg-opacity-5 p-2 break-words whitespace-pre-wrap"
-          >{@paste.content}</pre>
-          <div :if={@paste.files != []}>
-            <p>Files:</p>
-            <div :for={file <- @paste.files} class="mt-2 bg-white bg-opacity-5 p-2">
-              <a href={file.access_path} target="_blank">
-                {file.name}
-              </a>
-              <div class="text-sm opacity-40">{file.type}</div>
-            </div>
-          </div>
+        <h1>{@paste.title}</h1>
+        <p class="page-subtitle">
+          Expires <.local_time id="paste-expire-time" date={@paste.expire_at} />
+        </p>
+        <div class="action-row">
+          <.button phx-click={JS.dispatch("phx:copy", to: "#copy-content")}>
+            <Heroicons.clipboard class="h-4" />
+            <span id="copy-button-text" aria-live="polite">Copy</span>
+          </.button>
+          <.button disabled={!@enable_edit} phx-click="edit" class="action-secondary">
+            <Heroicons.pencil_square class="h-4" /> Edit
+          </.button>
+          <.button phx-click="delete" class="action-danger">
+            <Heroicons.trash class="h-4" /> Delete
+          </.button>
         </div>
+        <pre id="copy-content">{@paste.content}</pre>
+        <section :if={@paste.files != []}>
+          <h2 class="section-title">Files</h2>
+          <div :for={file <- @paste.files} class="list-row">
+            <a href={file.access_path} target="_blank">{file.name}</a>
+            <div class="text-sm muted">{file.type}</div>
+          </div>
+        </section>
       </.render_or_show_error>
     </div>
     """

@@ -20,7 +20,7 @@ defmodule Accumulator.Analytics.Subscriber do
 
   @impl true
   def init(_) do
-    Bus.subscribe(@pubsub, Analytics.SiteVisit)
+    Bus.subscribe(@pubsub, Analytics.SiteVisit.topic())
     Logger.info("Analytics subscriber started, listening on #{Analytics.SiteVisit.topic()}")
     {:ok, %{}}
   end

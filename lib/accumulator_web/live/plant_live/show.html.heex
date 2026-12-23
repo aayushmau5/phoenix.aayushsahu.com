@@ -1,6 +1,6 @@
 <.back navigate={~p"/plants"}>Back to plants</.back>
 
-<.header class="text-green-400">
+<.header class="accent">
   {@plant.name}
 </.header>
 
@@ -8,43 +8,39 @@
 <div class="flex flex-col justify-between gap-2 mt-5">
   <div>
     <p class="text-sm">
-      Last Watered on: <span class="text-sky-300">{@plant.watered_on}</span>
+      Last Watered on: <span class="text-[#8aafff]">{@plant.watered_on}</span>
     </p>
     <p class="text-sm">
-      Next water on: <span class="text-sky-300">{@plant.next_water_on || "NOT YET"}</span>
+      Next water on: <span class="text-[#8aafff]">{@plant.next_water_on || "NOT YET"}</span>
     </p>
   </div>
   <div>
     <p class="text-sm">
-      Watering Frequency: <span class="text-sky-500">{@plant.watering_frequency}</span>
+      Watering Frequency: <span class="text-[#8aafff]">{@plant.watering_frequency}</span>
     </p>
     <p class="text-sm">
-      Info: <span class="text-sky-300">{@plant.info}</span>
+      Info: <span class="text-[#8aafff]">{@plant.info}</span>
     </p>
     <p class="text-sm">
-      Care: <span class="text-sky-300">{@plant.care}</span>
+      Care: <span class="text-[#8aafff]">{@plant.care}</span>
     </p>
     <p :if={@plant.potting_notes} class="text-sm">
-      Potting: <span class="text-sky-300">{@plant.potting_notes}</span>
+      Potting: <span class="text-[#8aafff]">{@plant.potting_notes}</span>
     </p>
   </div>
 </div>
 
-<div class="flex flex-col gap-1 items-start my-5">
-  <button class="text-sm underline italic hover:opacity-80" phx-click="log-today-entry">
-    Log water entry for today
-  </button>
-  <button class="text-sm underline italic hover:opacity-80" phx-click="enable-date-edit">
-    Log water entry
-  </button>
-
-  <.link patch={~p"/plants/#{@plant}/edit"} phx-click={JS.push_focus()}>
-    <button class="text-sm underline italic hover:opacity-80">Edit plant</button>
+<div class="action-row">
+  <.button phx-click="log-today-entry">Log water entry for today</.button>
+  <.button class="action-secondary" phx-click="enable-date-edit">Log water entry</.button>
+  <.link
+    class="action action-secondary"
+    patch={~p"/plants/#{@plant}/edit"}
+    phx-click={JS.push_focus()}
+  >
+    Edit plant
   </.link>
-
-  <.link phx-click="delete-plant">
-    <button class="text-sm underline italic hover:opacity-80">Delete plant</button>
-  </.link>
+  <.button class="action-danger" phx-click="delete-plant">Delete plant</.button>
 </div>
 
 <.modal

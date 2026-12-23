@@ -3,7 +3,7 @@ defmodule AccumulatorWeb.UserLoginLive do
 
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-sm">
+    <div class="mx-auto max-w-sm mt-8">
       <h1 class="text-xl font-bold text-center">Admin Login</h1>
       <.simple_form for={@form} id="login_form" action={~p"/login"} phx-update="ignore">
         <.input field={@form[:password]} type="password" label="Password" required />
@@ -24,6 +24,6 @@ defmodule AccumulatorWeb.UserLoginLive do
   def mount(_params, _session, socket) do
     email = Phoenix.Flash.get(socket.assigns.flash, :email)
     form = to_form(%{"email" => email, "remember_me" => "true"}, as: "user")
-    {:ok, assign(socket, form: form), temporary_assigns: [form: form]}
+    {:ok, assign(socket, form: form, page_title: "Log in"), temporary_assigns: [form: form]}
   end
 end

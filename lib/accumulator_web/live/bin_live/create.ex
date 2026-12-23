@@ -10,15 +10,11 @@ defmodule AccumulatorWeb.BinLive.Create do
   def render(assigns) do
     ~H"""
     <div>
-      <div class="mb-2 text-xl font-bold">LiveBin</div>
-
-      <.back navigate={~p"/bin"}>
-        Back
-      </.back>
+      <.back navigate={~p"/bin"}>LiveBin</.back>
 
       <div :if={@shared} id="bin-share" phx-hook="BinShare" class="hidden"></div>
 
-      <h1 class="text-center text-xl font-bold">Create a paste</h1>
+      <h1>Create a paste</h1>
       <.simple_form for={@form} id="paste_form" phx-submit="add_paste" phx-change="validate_paste">
         <.input field={@form[:title]} type="text" id="paste_title" label="Title" required />
         <.input
@@ -31,58 +27,27 @@ defmodule AccumulatorWeb.BinLive.Create do
           required
         />
 
-        <%!-- File uploads --%>
-        <label class="block font-bold" for={@uploads.files.ref}>Files</label>
-        <.live_file_input style="margin-top:10px;" upload={@uploads.files} />
-        <div :for={entry <- @uploads.files.entries} class="flex justify-between">
-          <div>
-            <div>{entry.client_name}</div>
-            <div class="text-sm opacity-30">{entry.client_type}</div>
-            <button
-              type="button"
-              phx-click="cancel-upload"
-              phx-value-ref={entry.ref}
-              class="block text-sm"
-            >
-              Cancel
-            </button>
-            <%= for err <- upload_errors(@uploads.files, entry) do %>
-              <p class="text-sm text-red-500">{error_to_string(err)}</p>
-            <% end %>
-          </div>
+        <.file_upload label="Files" upload={@uploads.files} />
 
-          <div>
-            <progress class="rounded-md" value={entry.progress} max="100">
-              {entry.progress}%
-            </progress>
-          </div>
+        <div class="grid grid-cols-2 gap-4">
+          <.input
+            field={@form[:time_duration]}
+            type="number"
+            id="paste_expire_duration"
+            label="Expires in"
+            required
+          />
+          <.input
+            field={@form[:time_type]}
+            type="select"
+            id="paste_expire_type"
+            label="Unit"
+            options={["minute", "hour", "day"]}
+            required
+          />
         </div>
-
-        <%= for err <- upload_errors(@uploads.files) do %>
-          <p class="text-sm text-red-500">{error_to_string(err)}</p>
-        <% end %>
-
-        <.input
-          field={@form[:time_duration]}
-          type="number"
-          id="paste_expire_duration"
-          label="Expire Duration"
-          required
-        />
-        <.input
-          field={@form[:time_type]}
-          type="select"
-          id="paste_expire_type"
-          label="Expire Type"
-          options={["minute", "hour", "day"]}
-          required
-        />
         <:actions>
-          <.button
-            class="disabled:bg-red-400"
-            disabled={@submit_disabled}
-            phx-disable-with="Saving..."
-          >
+          <.button disabled={@submit_disabled} phx-disable-with="Saving...">
             Save
           </.button>
         </:actions>
@@ -142,8 +107,4 @@ defmodule AccumulatorWeb.BinLive.Create do
 
     {:noreply, socket}
   end
-
-  defp error_to_string(:too_large), do: "Too large"
-  defp error_to_string(:not_accepted), do: "You have selected an unacceptable file type"
-  defp error_to_string(:too_many_files), do: "You have selected too many files"
 end

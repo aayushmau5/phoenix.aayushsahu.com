@@ -9,7 +9,7 @@ defmodule AccumulatorWeb.DashboardComponents do
 
   def square(assigns) do
     ~H"""
-    <div class={["p-2 border-2 border-zinc-600", @class]}>
+    <div class={["p-3 border border-zinc-700", @class]}>
       {render_slot(@inner_block)}
     </div>
     """
@@ -21,9 +21,7 @@ defmodule AccumulatorWeb.DashboardComponents do
 
   def external_link(assigns) do
     ~H"""
-    <a class={@class} href={@href} target="_blank" rel="noreferrer">
-      {render_slot(@inner_block)}
-    </a>
+    <a class={@class} href={@href} target="_blank" rel="noreferrer">{render_slot(@inner_block)}</a>
     """
   end
 end

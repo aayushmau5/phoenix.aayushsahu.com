@@ -8,7 +8,7 @@ defmodule AccumulatorWeb.SessionsLive do
     ~H"""
     <div>
       <h1 class="text-lg font-bold">Sessions</h1>
-      <div :for={session <- @sessions} class="mt-2">
+      <div :for={session <- @sessions} class="mt-2 break-words">
         <.square>
           <div>
             Login at:
@@ -23,7 +23,7 @@ defmodule AccumulatorWeb.SessionsLive do
           <button
             phx-click="delete-session"
             phx-value-id={session.id}
-            class="bg-[#116a34] px-2 py-1 text-sm mt-2"
+            class="action action-danger mt-3"
           >
             Delete
           </button>
@@ -36,7 +36,7 @@ defmodule AccumulatorWeb.SessionsLive do
   @impl true
   def mount(_params, _session, socket) do
     sessions = Auth.get_all_sessions()
-    {:ok, socket |> assign(sessions: sessions)}
+    {:ok, socket |> assign(sessions: sessions, page_title: "Sessions")}
   end
 
   @impl true
@@ -45,6 +45,6 @@ defmodule AccumulatorWeb.SessionsLive do
     Auth.delete_session_by_id(session_id)
 
     sessions = Auth.get_all_sessions()
-    {:noreply, socket |> assign(sessions: sessions)}
+    {:noreply, socket |> assign(sessions: sessions, page_title: "Sessions")}
   end
 end

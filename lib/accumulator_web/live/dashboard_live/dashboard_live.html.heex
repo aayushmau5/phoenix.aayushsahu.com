@@ -2,39 +2,46 @@
 <.forward navigate={~p"/daily-dashboard"}>Daily Stats</.forward>
 <.forward navigate={~p"/devices"}>Devices</.forward>
 
-<.header class="mb-4" h1_class="text-xl">
-  Dashboard for aayushsahu.com
-</.header>
+<h1>Dashboard</h1>
+<p class="page-subtitle">
+  aayushsahu.com <span :if={@sample?} class="sample-label">Sample data</span>
+</p>
 
-<div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-4">
-  <.square>
-    <div class="text-sm text-zinc-300">Total Page Views</div>
-    <div class="text-xl font-semibold">{@total_page_views}</div>
-  </.square>
+<dl class="readouts">
+  <div :for={
+    {label, value} <- [
+      {"Page views", @total_page_views},
+      {"Battleship views", @battleship},
+      {"Viewing now", @current_viewing}
+    ]
+  }>
+    <dt>{label}</dt>
+    <dd>{value}</dd>
+  </div>
+</dl>
 
-  <.square>
-    <div class="text-sm text-zinc-300">Battleship Views</div>
-    <div class="text-xl font-semibold">{@battleship}</div>
-  </.square>
-
-  <.square>
-    <div class="text-sm text-zinc-300">Currently Viewing</div>
-    <div class="text-xl font-semibold">{@current_viewing}</div>
-  </.square>
-</div>
-
-<p class="my-3 mt-6 text-lg font-semibold">Blog stats</p>
-
-<.table id="blogs_data" rows={@blogs_data} sort_key={@sort_key} sort_order={@sort_order}>
-  <:col :let={blog} label="Slug" click="sort:slug" name="slug">{blog.slug}</:col>
-  <:col :let={blog} label="Views" click="sort:views" name="views">{blog.views}</:col>
+<h2 class="section-title">Blog stats</h2>
+<p :if={@blogs_data == []} class="empty-state">No blog visits recorded yet.</p>
+<.table
+  :if={@blogs_data != []}
+  id="blogs_data"
+  rows={@blogs_data}
+  sort_key={@sort_key}
+  sort_order={@sort_order}
+>
+  <:col :let={blog} label="Post" click="sort:slug" name="slug">
+    {String.replace_prefix(blog.slug, "blog:", "")}
+  </:col>
+  <:col :let={blog} label="Views" click="sort:views" name="views">
+    {blog.views}
+  </:col>
   <:col :let={blog} label="Likes" click="sort:likes" name="likes">
     {blog.likes}
   </:col>
   <:col :let={blog} label="Comments" click="sort:comments" name="comments">
     {blog.comments}
   </:col>
-  <:col :let={blog} label="Currently Viewing" click="sort:current_viewing" name="current_viewing">
-    {blog.current_viewing}
+  <:col :let={blog} label="Reading" click="sort:current_viewing" name="current_viewing">
+    <span class={blog.current_viewing > 0 && "text-[#71e1bd]"}>{blog.current_viewing}</span>
   </:col>
 </.table>

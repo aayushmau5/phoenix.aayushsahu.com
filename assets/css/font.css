@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Departure Mono";
+  src: url("/fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
 /* @font-face {
 	font-family: "Overpass Mono";
 	src: url("/fonts/OverpassMono-Regular.ttf"),

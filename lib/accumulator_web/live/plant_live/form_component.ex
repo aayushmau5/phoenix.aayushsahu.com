@@ -25,46 +25,14 @@ defmodule AccumulatorWeb.PlantLive.FormComponent do
         <.input type="date" field={@form[:watered_on]} label="Watered On" />
         <.input field={@form[:potting_notes]} label="Potting Notes" />
 
-        <label class="block font-bold" for={@uploads.files.ref}>Image</label>
-        <.live_file_input style="margin-top:10px;" upload={@uploads.files} />
-        <div :for={entry <- @uploads.files.entries} class="flex justify-between">
-          <div>
-            <div>{entry.client_name}</div>
-            <div class="text-sm opacity-30">{entry.client_type}</div>
-            <button
-              type="button"
-              phx-target={@myself}
-              phx-click="cancel-upload"
-              phx-value-ref={entry.ref}
-              class="block text-sm"
-            >
-              Cancel
-            </button>
-            <%= for err <- upload_errors(@uploads.files, entry) do %>
-              <p class="text-sm text-red-500">{error_to_string(err)}</p>
-            <% end %>
-          </div>
+        <.file_upload label="Image" upload={@uploads.files} target={@myself} />
 
-          <div>
-            <progress class="rounded-md" value={entry.progress} max="100">
-              {entry.progress}%
-            </progress>
-          </div>
-        </div>
-
-        <%= for err <- upload_errors(@uploads.files) do %>
-          <p class="text-sm text-red-500">{error_to_string(err)}</p>
-        <% end %>
         <%= for err <- @form[:image].errors do %>
-          <p class="text-sm text-red-500">{translate_error(err)}</p>
+          <p class="text-sm danger">{translate_error(err)}</p>
         <% end %>
 
         <:actions>
-          <.button
-            phx-disable-with="Saving..."
-            disabled={length(@form.errors) !== 0}
-            class="disabled:opacity-50 disabled:cursor-not-allowed"
-          >
+          <.button phx-disable-with="Saving..." disabled={length(@form.errors) !== 0}>
             Save Plant
           </.button>
         </:actions>
@@ -196,10 +164,6 @@ defmodule AccumulatorWeb.PlantLive.FormComponent do
       _ -> true
     end
   end
-
-  defp error_to_string(:too_large), do: "Too large"
-  defp error_to_string(:not_accepted), do: "You have selected an unacceptable file type"
-  defp error_to_string(:too_many_files), do: "You have selected too many files"
 
   defp get_storage_dir() do
     storage_directory = Path.join([Application.fetch_env!(:accumulator, :upload_dir), "plants"])

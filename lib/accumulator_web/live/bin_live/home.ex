@@ -8,29 +8,22 @@ defmodule AccumulatorWeb.BinLive.Home do
   def render(assigns) do
     ~H"""
     <div>
-      <h1 class="mb-3 text-xl font-bold">LiveBin</h1>
+      <h1 class="mb-3">LiveBin</h1>
 
-      <.link
-        class="flex items-center gap-1 w-max mb-5 p-2 bg-opacity-80 bg-[#116a34] hover:bg-opacity-70"
-        navigate={~p"/bin/create"}
-      >
-        <Heroicons.plus class="h-4" />
+      <.link class="route-link" navigate={~p"/bin/create"}>
+        <Heroicons.plus class="h-4" /> New paste
       </.link>
 
       <%= case @pastes do %>
         <% nil -> %>
           <div>Loading...</div>
         <% [] -> %>
-          <div>No pastes present.</div>
+          <p class="empty-state">No pastes yet.</p>
         <% pastes -> %>
-          <.link
-            :for={paste <- pastes}
-            class="block mb-2 p-2 hover:bg-[#373739]"
-            navigate={~p"/bin/#{paste.id}/show"}
-          >
+          <.link :for={paste <- pastes} class="list-row block" navigate={~p"/bin/#{paste.id}/show"}>
             <div>{paste.title}</div>
-            <div>
-              Expires at: <.local_time id={"paste-expire-time-#{paste.id}"} date={paste.expire_at} />
+            <div class="muted text-sm mt-1">
+              Expires <.local_time id={"paste-expire-time-#{paste.id}"} date={paste.expire_at} />
             </div>
           </.link>
       <% end %>

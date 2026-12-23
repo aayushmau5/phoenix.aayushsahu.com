@@ -8,11 +8,11 @@ defmodule AccumulatorWeb.BinComponents do
     ~H"""
     <%= case @paste do %>
       <% nil -> %>
-        <div class="text-xl text-center font-bold">
+        <div class="empty-state">
           No paste found! It either expired or doesn't exist.
         </div>
       <% :error -> %>
-        <div class="text-xl text-center font-bold">Invalid paste id provided.</div>
+        <div class="empty-state">Invalid paste id provided.</div>
       <% _paste -> %>
         <div>
           {render_slot(@inner_block)}

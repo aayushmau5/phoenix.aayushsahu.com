@@ -2,45 +2,43 @@
   Plants
 </.header>
 
-<div class="flex gap-2 my-3">
-  <.link
-    class="flex items-center w-max py-2 px-4 bg-[#0f4e28] hover:bg-opacity-70"
-    patch={~p"/plants/new"}
-  >
-    <Heroicons.plus class="h-5" />
+<div class="flex flex-wrap gap-2 my-3">
+  <.link class="route-link" patch={~p"/plants/new"}>
+    <Heroicons.plus class="h-4" /> Add plant
   </.link>
 
-  <.link
-    class="flex items-center gap-1 w-max py-2 px-4 bg-[#0f4e28] hover:bg-opacity-70"
-    patch={~p"/plants/new/ai"}
-  >
-    <Heroicons.plus class="h-5" /> AI
+  <.link class="route-link" patch={~p"/plants/new/ai"}>
+    <Heroicons.plus class="h-4" /> Add with AI
   </.link>
 </div>
 
-<.link
-  :for={{_id, plant} <- @streams.plants}
-  class="mb-2 p-2 rounded-md hover:bg-[#373739] flex"
-  navigate={~p"/plants/#{plant}"}
->
-  <img src={plant.image} class="h-36 w-auto mr-5" />
-  <div class="flex flex-col justify-between">
-    <div>
-      <p class="font-bold text-green-300">{plant.name}</p>
-      <p class="text-sm">
-        Watering Frequency: <span class="text-sky-500">{plant.watering_frequency}</span>
-      </p>
+<div id="plants" phx-update="stream">
+  <p id="plants-empty" class="empty-state hidden only:block">No plants yet.</p>
+  <.link
+    :for={{id, plant} <- @streams.plants}
+    id={id}
+    class="list-row flex"
+    navigate={~p"/plants/#{plant}"}
+  >
+    <img src={plant.image} class="w-1/3 max-w-36 h-36 object-cover mr-4" />
+    <div class="flex flex-col justify-between">
+      <div>
+        <p class="font-bold accent">{plant.name}</p>
+        <p class="text-sm">
+          Watering Frequency: <span class="text-[#8aafff]">{plant.watering_frequency}</span>
+        </p>
+      </div>
+      <div>
+        <p class="text-sm">
+          Last Watered on: <span class="text-[#8aafff]">{plant.watered_on}</span>
+        </p>
+        <p class="text-sm">
+          Next water on: <span class="text-[#8aafff]">{plant.next_water_on}</span>
+        </p>
+      </div>
     </div>
-    <div>
-      <p class="text-sm">
-        Last Watered on: <span class="text-sky-300">{plant.watered_on}</span>
-      </p>
-      <p class="text-sm">
-        Next water on: <span class="text-sky-300">{plant.next_water_on}</span>
-      </p>
-    </div>
-  </div>
-</.link>
+  </.link>
+</div>
 
 <.modal
   :if={@live_action in [:new, :edit]}

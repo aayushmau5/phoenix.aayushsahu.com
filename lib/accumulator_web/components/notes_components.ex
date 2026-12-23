@@ -73,11 +73,11 @@ defmodule AccumulatorWeb.NotesComponents do
         id={@id || @name}
         name={@name}
         class={[
-          "block min-h-[2.5rem] w-full py-[7px] px-[11px] text-white border-none resize-none bg-transparent focus:outline-none overflow-y-hidden font-sans",
+          "block min-h-[2.5rem] w-full py-[7px] px-[11px] text-white border-none resize-none bg-transparent focus:outline-none overflow-y-hidden",
           @errors != [] && "border-rose-400 focus:border-rose-400 focus:ring-rose-400/10"
         ]}
         style="box-shadow: none; max-height: 150px;"
-        placeholder="Type a message..."
+        placeholder="Write a note…"
         rows="1"
         {@rest}
       >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -96,11 +96,7 @@ defmodule AccumulatorWeb.NotesComponents do
           name={@name}
           id={@id || @name}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
-          class={[
-            "block flex-1 text-white border-zinc-700 focus:border-zinc-600 rounded-md bg-transparent focus:outline-none font-sans",
-            @errors != [] && "border-rose-400 focus:border-rose-400 focus:ring-rose-400/10"
-          ]}
-          style="box-shadow: none !important;"
+          class={["field", @errors != [] && "field-error"]}
           {@rest}
         />
       </label>
@@ -125,11 +121,7 @@ defmodule AccumulatorWeb.NotesComponents do
       data-hide-modal={hide_modal(@id)}
       class="relative z-50 hidden"
     >
-      <div
-        id={"#{@id}-bg"}
-        class="bg-[#191919]/80 fixed inset-0 transition-opacity"
-        aria-hidden="true"
-      />
+      <div id={"#{@id}-bg"} class="bg-black/70 fixed inset-0 transition-opacity" aria-hidden="true" />
       <div class="fixed inset-0 overflow-y-auto" role="dialog" aria-modal="true" tabindex="0">
         <div class="flex min-h-full items-center justify-center">
           <div class="w-full max-w-3xl p-4 sm:p-6 lg:py-8">
@@ -138,14 +130,15 @@ defmodule AccumulatorWeb.NotesComponents do
               phx-window-keydown={JS.exec("data-cancel", to: "##{@id}")}
               phx-key="escape"
               phx-click-away={JS.exec("data-cancel", to: "##{@id}")}
-              class="relative hidden bg-[#0c0c0c] p-14 shadow-lg transition"
+              class="dialog relative hidden p-5 sm:p-8 transition"
             >
-              <div class="absolute top-6 right-5">
+              <div class="absolute top-3 right-3">
                 <button
                   id={"close_modal_btn_" <> @id}
                   phx-click={JS.exec("data-cancel", to: "##{@id}")}
                   type="button"
-                  class="-m-3 flex-none p-3 opacity-20 hover:opacity-40"
+                  aria-label="Close"
+                  class="action action-secondary action-icon"
                 >
                   <Heroicons.x_mark class="h-5 w-5" />
                 </button>

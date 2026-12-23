@@ -9,7 +9,7 @@ defmodule Accumulator.Pastes do
 
   def add_paste(changeset) do
     with {:ok, _record} <- Repo.insert(changeset) do
-      Bus.publish(@pubsub, %PasteMsg.Created{})
+      Bus.publish(@pubsub, PasteMsg.Created.new!([]))
       :ok
     end
   end
@@ -35,7 +35,7 @@ defmodule Accumulator.Pastes do
 
     case Repo.insert(changeset) do
       {:ok, paste} ->
-        Bus.publish(@pubsub, %PasteMsg.Created{})
+        Bus.publish(@pubsub, PasteMsg.Created.new!([]))
         {:ok, paste}
 
       {:error, changeset} ->
@@ -174,7 +174,7 @@ defmodule Accumulator.Pastes do
             cleanup_dir(paste.storage_directory)
           end
 
-          Bus.publish(@pubsub, %PasteMsg.Deleted{})
+          Bus.publish(@pubsub, PasteMsg.Deleted.new!([]))
           :ok
         end
     end
@@ -202,11 +202,11 @@ defmodule Accumulator.Pastes do
       )
 
     Repo.delete_all(query)
-    Bus.publish(@pubsub, %PasteMsg.Deleted{})
+    Bus.publish(@pubsub, PasteMsg.Deleted.new!([]))
   end
 
   def subscribe() do
-    Bus.subscribe(@pubsub, PasteMsg.Created)
+    Bus.subscribe(@pubsub, PasteMsg.Created.topic())
   end
 
   def cleanup_files(files) do

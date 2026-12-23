@@ -21,9 +21,13 @@ defmodule Accumulator.Poll.Subscriber do
 
   @impl true
   def init(_) do
-    Bus.subscribe(@pubsub, PollRequest)
-    Bus.subscribe(@pubsub, PollVote)
-    Logger.info("Poll subscriber started, listening on #{PollRequest.topic()} and #{PollVote.topic()}")
+    Bus.subscribe(@pubsub, PollRequest.topic())
+    Bus.subscribe(@pubsub, PollVote.topic())
+
+    Logger.info(
+      "Poll subscriber started, listening on #{PollRequest.topic()} and #{PollVote.topic()}"
+    )
+
     {:ok, %{}}
   end
 

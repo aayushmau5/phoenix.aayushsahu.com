@@ -7,34 +7,34 @@ defmodule AccumulatorWeb.NotesPublicLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="w-full max-h-screen font-note relative p-4 flex flex-col">
+    <div class="w-full max-h-full relative p-4 flex flex-col">
       <div>
-        Workspaces
+        <h1 class="section-title">Public notes</h1>
         <div id="workspaces" class="flex gap-2 mt-2 flex-wrap">
           <div
             :for={workspace <- @workspaces}
             id={"workspace-#{workspace.id}"}
             class="flex gap-2 items-center"
           >
-            <button
-              class="rounded-md text-sm p-2 bg-zinc-600 hover:bg-opacity-80 disabled:bg-opacity-20"
-              phx-click={JS.patch("/notes/public/#{workspace.id}")}
-              disabled={@selected_workspace && workspace.id == @selected_workspace.id}
+            <.link
+              class="action action-secondary"
+              patch={~p"/notes/public/#{workspace.id}"}
+              aria-current={@selected_workspace && workspace.id == @selected_workspace.id && "page"}
             >
               {workspace.title}
-            </button>
+            </.link>
           </div>
         </div>
       </div>
 
-      <div :if={!@selected_workspace && @page_error} class="mt-40 text-center text-lg text-red-400">
-        Requested workspace either doesn't exist or isn't public!
+      <div :if={!@selected_workspace && @page_error} class="empty-state">
+        {if @workspaces == [], do: "No public workspaces yet.", else: "This workspace is unavailable."}
       </div>
 
       <button
         :if={@selected_workspace}
         phx-click="more-notes"
-        class="block text-sm opacity-60 ml-auto"
+        class="action action-secondary my-3 ml-auto"
       >
         Load more
       </button>
@@ -42,7 +42,7 @@ defmodule AccumulatorWeb.NotesPublicLive do
       <%!-- Notes UI --%>
       <div
         :if={@selected_workspace}
-        class="bg-black bg-opacity-20 p-2 rounded-md overflow-y-auto"
+        class="p-2 overflow-y-auto"
         id="notes"
         phx-update="stream"
         phx-hook="ScrollToBottom"
@@ -51,15 +51,15 @@ defmodule AccumulatorWeb.NotesPublicLive do
           <div class="leading-10 font-bold">
             {Accumulator.Helpers.day_of_week_string(date)} {date} ({Accumulator.Helpers.days_ago(date)})
           </div>
-          <div :for={note <- notes} class="my-1 bg-[#3d3d3d] p-2 rounded-md" id={"note-#{note.id}"}>
-            <article :if={note.text} class="note-text break-words font-sans">
+          <div :for={note <- notes} class="my-1 border-t border-zinc-800 py-4" id={"note-#{note.id}"}>
+            <article :if={note.text} class="note-text break-words">
               {MDEx.to_html!(note.text,
                 extension: [strikethrough: true, table: true, autolink: true],
                 render: [unsafe: true]
               )
               |> Phoenix.HTML.raw()}
             </article>
-            <div class="text-xs opacity-40 mt-2">
+            <div class="text-xs muted mt-2">
               <.local_time id={"note-#{note.id}-date"} date={note.inserted_at} />
             </div>
           </div>
