@@ -22,7 +22,7 @@ ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
 FROM ${BUILDER_IMAGE} as builder
 
 # install build dependencies
-RUN apt-get update -y && apt-get install -y build-essential git \
+RUN apt-get update -y && apt-get install -y build-essential git ca-certificates curl \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 # prepare build dir
@@ -45,6 +45,20 @@ RUN mkdir config
 # to be re-compiled.
 COPY config/config.exs config/${MIX_ENV}.exs config/
 RUN mix deps.compile
+
+# The Tailwind Mix installer caps TLS certificate depth at two. Fetch the
+# configured CLI with system CA verification and pin each Linux binary.
+RUN set -eu; \
+    case "$(dpkg --print-architecture)" in \
+      amd64) arch=x64; sha=cd52e757cb0bd15238f0207a215198d924811234028d056b7be39fde70491296 ;; \
+      arm64) arch=arm64; sha=7303e472a38ed63345da17769bc166db8648a40a88dc0b54a7aa0d5d98c32c92 ;; \
+      *) echo "Unsupported Tailwind architecture" >&2; exit 1 ;; \
+    esac; \
+    bin="_build/tailwind-linux-$arch"; \
+    curl -fsSL --retry 3 --proto '=https' -o "$bin" \
+      "https://github.com/tailwindlabs/tailwindcss/releases/download/v3.2.4/tailwindcss-linux-$arch"; \
+    echo "$sha  $bin" | sha256sum -c -; \
+    chmod 755 "$bin"
 
 COPY priv priv
 
