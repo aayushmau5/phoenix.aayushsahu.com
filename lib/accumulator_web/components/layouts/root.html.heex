@@ -20,6 +20,8 @@
       crossorigin
     />
     <link phx-track-static rel="stylesheet" href={~p"/assets/app.css"} />
+    <script :if={assigns[:page_title] == "Blogs"} defer phx-track-static src={~p"/assets/leaf.js"}>
+    </script>
     <script defer phx-track-static type="text/javascript" src={~p"/assets/app.js"}>
     </script>
     <link rel="manifest" href="/manifest.json" />

@@ -42,6 +42,9 @@ defmodule AccumulatorWeb.Components.Notes.NotesNavbar do
           <.navbar_link :if={!@current_user} to={~p"/notes/public/default"}>
             <Heroicons.pencil_square class="w-5 h-5" /> notes
           </.navbar_link>
+          <.navbar_link :if={@current_user} to={~p"/blogs"}>
+            <Heroicons.document_text class="w-5 h-5" /> blogs
+          </.navbar_link>
           <.navbar_link :if={@current_user} to={~p"/plants"}>
             <Heroicons.globe_asia_australia class="w-5 h-5" /> plants
           </.navbar_link>

@@ -23,6 +23,7 @@ import { LiveSocket } from "phoenix_live_view";
 import topbar from "../vendor/topbar";
 import LiveCharts from "live_charts";
 import PhotosPage from "./hooks/photos_page";
+import BlogEditor from "./hooks/blog_editor";
 import BinShare from "./hooks/bin_share";
 import { registerServiceWorker } from "./share_target";
 
@@ -30,6 +31,8 @@ const Hooks = {
   ...LiveCharts.Hooks,
   PhotosPage,
   BinShare,
+  BlogEditor,
+  Leaf: window.LeafHooks?.Leaf,
 };
 
 Hooks.LocalTime = {

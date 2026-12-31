@@ -56,3 +56,28 @@
 .note-text hr {
     margin: 2px 0;
 }
+
+#blog-editor textarea {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+#blog-body {
+  --color-base-100: var(--panel);
+  --color-base-200: var(--line);
+  --color-base-content: var(--white);
+  --color-primary: var(--blue);
+  background: var(--panel);
+  color: var(--white);
+  border: 1px solid var(--line);
+}
+#blog-body .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  font-size: 13px;
+  color: var(--white);
+}
+#blog-body .btn:hover { color: var(--mint); background: var(--line); }
+#blog-body textarea { color: var(--white); background: var(--panel); padding: 16px; }
+#blog-body:focus-within { border-color: var(--blue); }

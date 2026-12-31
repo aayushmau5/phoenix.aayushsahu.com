@@ -118,6 +118,12 @@ defmodule AccumulatorWeb.Router do
       live "/sessions", SessionsLive
     end
 
+    live_session :blogs,
+      on_mount: [{AccumulatorWeb.UserAuth, :ensure_authenticated}] do
+      live "/blogs", BlogsLive
+      live "/blogs/:id", BlogsLive
+    end
+
     live_session :notes,
       on_mount: [{AccumulatorWeb.UserAuth, :ensure_authenticated}] do
       # Notes

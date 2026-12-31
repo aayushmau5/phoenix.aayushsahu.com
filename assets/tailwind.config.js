@@ -4,7 +4,7 @@
 const plugin = require("tailwindcss/plugin");
 
 module.exports = {
-  content: ["./js/**/*.js", "../lib/*_web.ex", "../lib/*_web/**/*.*ex"],
+  content: ["../deps/leaf/lib/leaf.ex", "./js/**/*.js", "../lib/*_web.ex", "../lib/*_web/**/*.*ex"],
   theme: {
     extend: {
       fontSize: { sm: ["0.8125rem", "1.25rem"] },

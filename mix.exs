@@ -53,6 +53,9 @@ defmodule Accumulator.MixProject do
       {:ecto_psql_extras, "~> 0.6"},
       {:libcluster, "~> 3.3"},
       {:mdex, "~> 0.14"},
+      # Later parser releases also bring mdex_core, which redefines MDEx 0.14 modules.
+      {:mdex_native, "~> 0.3.4"},
+      {:leaf, "~> 0.18.3"},
       {:tz, "~> 0.26.5"},
       {:tidewave, "~> 0.4", only: :dev},
       {:live_charts, "~> 0.4.0"},

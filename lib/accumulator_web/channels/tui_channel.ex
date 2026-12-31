@@ -1,7 +1,7 @@
 defmodule AccumulatorWeb.TUIChannel do
   use AccumulatorWeb, :channel
 
-  alias Accumulator.{Comments, Contact, Notes, Pastes, Stats, TUI, TUI.Payload}
+  alias Accumulator.{Blogs, Comments, Contact, Notes, Pastes, Stats, TUI, TUI.Payload}
   alias Accumulator.Notes.Note
   alias Accumulator.Pastes.Paste
   alias Accumulator.PubSub.Messages.Comments.Changed, as: CommentsChanged
@@ -57,6 +57,24 @@ defmodule AccumulatorWeb.TUIChannel do
     data = Stats.get_user_agent_stats()
     response = %TUI{name: "devices", payload: %Payload{action: "get-all", data: data}}
     {:reply, {:ok, response}, socket}
+  end
+
+  def handle_in("blogs", %{"action" => "get-all"}, socket) do
+    tui_reply(socket, "blogs", "get-all", %{drafts: Blogs.list()})
+  end
+
+  def handle_in("blogs", %{"action" => "get", "data" => %{"id" => id}}, socket) do
+    case Blogs.get(id) do
+      nil -> error_reply(socket, "Draft not found")
+      draft -> tui_reply(socket, "blogs", "get", draft)
+    end
+  end
+
+  def handle_in("blogs", %{"action" => "save", "data" => data}, socket) do
+    case Blogs.save(data) do
+      :error -> error_reply(socket, "Invalid draft")
+      {status, draft} -> tui_reply(socket, "blogs", "save", %{status: status, draft: draft})
+    end
   end
 
   # Notes
@@ -348,12 +366,20 @@ defmodule AccumulatorWeb.TUIChannel do
   end
 
   @impl true
+  def handle_info({:blog_saved, draft}, socket) do
+    push(socket, "blog-changed", Map.take(draft, [:id, :revision]))
+    {:noreply, socket}
+  end
+
   def handle_info(%NotesChanged{type: type, workspace_id: workspace_id}, socket) do
     push(socket, "notes-changed", %{action: type, workspace_id: workspace_id})
     {:noreply, socket}
   end
 
-  def handle_info(%CommentsChanged{type: type, blog_slug: blog_slug, comment_id: comment_id}, socket) do
+  def handle_info(
+        %CommentsChanged{type: type, blog_slug: blog_slug, comment_id: comment_id},
+        socket
+      ) do
     push(socket, "comment-#{type}", %{blog_slug: blog_slug, id: comment_id})
     {:noreply, socket}
   end
@@ -406,12 +432,13 @@ defmodule AccumulatorWeb.TUIChannel do
   defp authorized?(socket), do: socket.assigns[:tui_authenticated] == true
 
   defp subscribe_to_updates do
+    Blogs.subscribe()
     Notes.subscribe()
     Comments.subscribe()
     Pastes.subscribe()
-    Bus.subscribe(Accumulator.PubSub, PasteMsg.Updated)
-    Bus.subscribe(EventHorizon.PubSub, SiteUpdated)
-    Bus.subscribe(EventHorizon.PubSub, SitePresence)
+    Bus.subscribe(Accumulator.PubSub, PasteMsg.Updated.topic())
+    Bus.subscribe(EventHorizon.PubSub, SiteUpdated.topic())
+    Bus.subscribe(EventHorizon.PubSub, SitePresence.topic())
 
     Stats.get_all_blogs_data()
     |> Enum.map(&String.replace_prefix(&1.slug, "blog:", ""))
